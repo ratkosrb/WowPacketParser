@@ -37,7 +37,7 @@ namespace WowPacketParserModule.V2_5_1_38707.Parsers
             packet.ReadInt32("WaitTime");
 
             if (ClientVersion.AddedInVersion(9, 2, 0, 1, 14, 3, 2, 5, 4))
-                packet.ReadInt32("Unk254");
+                packet.ReadInt32("SpecSelected");
 
             packet.ReadBit("AsGroup");
             packet.ReadBit("EligibleForMatchmaking");
@@ -189,6 +189,7 @@ namespace WowPacketParserModule.V2_5_1_38707.Parsers
             var hasRatings = packet.ReadBit("HasRatings");
             var hasArenaTeams = packet.ReadBit("HasArenaTeams");
             var hasWinner = packet.ReadBit("HasWinner");
+            packet.ResetBitReader();
 
             if (hasArenaTeams)
             {
