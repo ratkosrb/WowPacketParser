@@ -45,7 +45,7 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
             var aurasChanged = packet.ReadBit("AurasChanged");
             var petChanged = packet.ReadBit("PetChanged");
             var phaseChanged = packet.ReadBit("PhaseChanged");
-            var unk901_2 = packet.ReadBit("Unk901_2");
+            var hasChromieTime = packet.ReadBit("HasChromieTime");
 
             if (petChanged)
             {
@@ -126,11 +126,11 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
             if (phaseChanged)
                 V6_0_2_19033.Parsers.GroupHandler.ReadPhaseInfos(packet, "Phase");
 
-            if (unk901_2)
+            if (hasChromieTime)
             {
-                packet.ReadUInt32("Unk902_3");
+                packet.ReadUInt32("ContentTuningConditionMask");
                 packet.ReadUInt32("Unk902_4");
-                packet.ReadUInt32("Unk902_5");
+                packet.ReadUInt32("ExpansionLevelMask");
             }
         }
 
