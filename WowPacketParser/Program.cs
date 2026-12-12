@@ -9,6 +9,7 @@ using WowPacketParser.Misc;
 using WowPacketParser.Parsing.Parsers;
 using WowPacketParser.SQL;
 using System.Collections.Generic;
+using Wintellect.PowerCollections;
 
 namespace WowPacketParser
 {
@@ -18,6 +19,8 @@ namespace WowPacketParser
         public static int currentSniffId => sniffFileNames.IndexOf(currentSniffFile);
         public static List<string> sniffFileNames = new List<string>();
         public static List<int> sniffFileBuilds = new List<int>();
+        public static HashSet<Pair<string, int>> opcodeConnIdxSet = new HashSet<Pair<string, int>>();
+
         private static void Main(string[] args)
         {
             SetUpWindowTitle();
@@ -120,6 +123,41 @@ namespace WowPacketParser
                         }
                         query += ";" + System.Environment.NewLine;
                         sw.WriteLine(query);
+                    }
+                }
+            }
+
+            if (Settings.DumpFormat == Enums.DumpFormatType.ConnectionIndexesMulti)
+            {
+                using (var writer = new StreamWriter($"{Utilities.FormattedDateTimeForFiles()}_connidxs.txt"))
+                {
+                    var groups = opcodeConnIdxSet
+                        .GroupBy(pair => pair.First)
+                        .OrderBy(group => group.Key);
+
+                    foreach (var group in groups)
+                    {
+                        writer.Write("{0,-50}: ", group.Key);
+
+                        var indices = group
+                            .Select(pair => pair.Second)
+                            .OrderBy(idx => idx)
+                            .ToList();
+
+                        for (var i = 0; i < indices.Count; i++)
+                        {
+                            var idx = indices[i];
+
+                            writer.Write("{0} ({1}{2})",
+                                idx,
+                                (idx & 1) != 0 ? "INSTANCE" : "REALM",
+                                (idx & 2) != 0 ? "_NEW" : "");
+
+                            if (i != indices.Count - 1)
+                                writer.Write(", ");
+                        }
+
+                        writer.WriteLine();
                     }
                 }
             }

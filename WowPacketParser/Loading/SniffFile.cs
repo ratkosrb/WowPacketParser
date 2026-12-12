@@ -500,6 +500,32 @@ namespace WowPacketParser.Loading
 
                     break;
                 }
+                case DumpFormatType.ConnectionIndexesMulti:
+                {
+                    var packets = ReadPackets();
+                    if (packets.Count == 0)
+                        break;
+
+                    IEnumerable<IGrouping<Tuple<int, Direction>, Packet>> groupsOpcode = packets
+                        .GroupBy(packet => Tuple.Create(packet.Opcode, packet.Direction))
+                        .OrderBy(grouping => grouping.Key.Item2);
+
+                    foreach (var groupOpcode in groupsOpcode)
+                    {
+                        var groups = groupOpcode
+                            .GroupBy(packet => packet.ConnectionIndex)
+                            .OrderBy(grouping => grouping.Key)
+                            .ToList();
+
+                        for (var i = 0; i < groups.Count; i++)
+                        {
+                            var idx = groups[i].Key;
+                            Program.opcodeConnIdxSet.Add(new Wintellect.PowerCollections.Pair<string, int>(Opcodes.GetOpcodeName(groupOpcode.Key.Item1, groupOpcode.Key.Item2), idx));
+                        }
+                    }
+
+                    break;
+                }
                 case DumpFormatType.Fusion:
                 {
                     var packets = ReadPackets();
